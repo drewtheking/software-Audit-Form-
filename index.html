@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Software Audit Report</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 13px;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      padding: 30px 20px;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff;
+      padding: 32px 40px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .header-logo {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .header-text h1 { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+    .header-text p  { font-size: 12px; opacity: .75; margin-top: 4px; }
+
+    .doc-meta {
+      background: #16213e;
+      color: #c9d6ff;
+      padding: 10px 40px;
+      display: flex; gap: 32px; flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .doc-meta span b { color: #fff; }
+
+    /* ── BODY PADDING ── */
+    .body { padding: 28px 40px 40px; }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #0f3460;
+      border-left: 4px solid #0f3460;
+      padding-left: 10px;
+      margin: 28px 0 14px;
+    }
+
+    /* ── AUDIT TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    thead tr { background: #0f3460; color: #fff; }
+    thead th {
+      padding: 9px 12px;
+      text-align: left;
+      font-weight: 600;
+      letter-spacing: .4px;
+    }
+    tbody tr:nth-child(even) { background: #f5f7ff; }
+    tbody tr:hover { background: #e8edff; }
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e4e8f0;
+      vertical-align: top;
+    }
+    .cat-header td {
+      background: #dde3f5;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #1a1a2e;
+      letter-spacing: .5px;
+      padding: 7px 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .badge-active   { background:#d1fae5; color:#065f46; }
+    .badge-inactive { background:#fee2e2; color:#991b1b; }
+    .badge-review   { background:#fef3c7; color:#92400e; }
+    .badge-na       { background:#e5e7eb; color:#374151; }
+
+    /* inline status select */
+    select.status-sel {
+      border: 1px solid #c9d1de;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 12px;
+      background: #fff;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* ── FINDINGS BOX ── */
+    .findings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .finding-card {
+      border: 1px solid #e0e4ef;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .finding-card-head {
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: .4px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .fc-critical { background:#fee2e2; color:#991b1b; }
+    .fc-major    { background:#fef3c7; color:#92400e; }
+    .fc-minor    { background:#dbeafe; color:#1e40af; }
+    .fc-info     { background:#d1fae5; color:#065f46; }
+    .finding-card textarea {
+      width: 100%; border: none; resize: vertical;
+      padding: 10px 14px; font-size: 12px;
+      font-family: inherit; min-height: 90px;
+      background: #fafbff; outline: none;
+    }
+
+    /* ── SUMMARY REMARKS ── */
+    .remarks-box {
+      border: 1px solid #c9d1de;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .remarks-box textarea {
+      width: 100%; border: none; resize: vertical;
+      padding: 12px 16px; font-size: 12.5px;
+      font-family: inherit; min-height: 100px;
+      background: #fafbff; outline: none;
+    }
+
+    /* ── SIGNATURE SECTION ── */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 4px;
+    }
+    .sig-card {
+      border: 1px solid #dde3f5;
+      border-radius: 10px;
+      padding: 20px 22px 16px;
+      background: #fafbff;
+    }
+    .sig-card h4 {
+      font-size: 12px; font-weight: 700;
+      letter-spacing: .6px; color: #0f3460;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sig-field { margin-bottom: 12px; }
+    .sig-field label {
+      display: block; font-size: 10.5px;
+      color: #6b7280; margin-bottom: 4px;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .sig-field input {
+      width: 100%; border: none;
+      border-bottom: 1.5px solid #c9d1de;
+      padding: 5px 2px; font-size: 12.5px;
+      background: transparent; outline: none;
+      font-family: inherit;
+    }
+    .sig-field input:focus { border-bottom-color: #0f3460; }
+    .sig-canvas-wrap {
+      border: 1.5px dashed #c9d1de;
+      border-radius: 6px;
+      background: #fff;
+      height: 80px;
+      display: flex; align-items: center; justify-content: center;
+      color: #9ca3af; font-size: 11px;
+      margin-top: 4px; cursor: pointer;
+      position: relative; overflow: hidden;
+    }
+    .sig-canvas-wrap canvas { position: absolute; top:0; left:0; }
+
+    /* ── BUTTONS ── */
+    .actions {
+      display: flex; gap: 12px; justify-content: flex-end;
+      margin-top: 32px; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 24px; border-radius: 6px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; border: none; letter-spacing: .3px;
+      transition: opacity .2s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn-primary { background: #0f3460; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-success { background: #10b981; color: #fff; }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: #f5f7ff;
+      border-top: 1px solid #e0e4ef;
+      padding: 14px 40px;
+      font-size: 11px; color: #6b7280;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+
+    @media print {
+      body { background:#fff; padding:0; }
+      .page { box-shadow:none; border-radius:0; }
+      .actions { display:none; }
+      .no-print { display:none; }
+      input, textarea, select { border-color: #999 !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══ HEADER ══ -->
+  <div class="header">
+    <div class="header-logo">&#128196;</div>
+    <div class="header-text">
+      <h1>SOFTWARE AUDIT REPORT</h1>
+      <p>System Access &amp; Productivity Tools Compliance Audit</p>
+    </div>
+  </div>
+
+  <div class="doc-meta">
+    <span><b>Audit No.:</b> <span contenteditable="true">AUD-2026-001</span></span>
+    <span><b>Date:</b> <span contenteditable="true">April 15, 2026</span></span>
+    <span><b>Department:</b> <span contenteditable="true">IT / Operations</span></span>
+    <span><b>Audited By:</b> <span contenteditable="true">_______________</span></span>
+    <span><b>Status:</b> <span contenteditable="true">Draft</span></span>
+  </div>
+
+  <!-- ══ BODY ══ -->
+  <div class="body">
+
+    <!-- ── AUDIT CHECKLIST TABLE ── -->
+    <div class="section-title">&#128203; Audit Checklist</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:38px">#</th>
+          <th>Software / Tool</th>
+          <th style="width:90px">License Type</th>
+          <th style="width:105px">Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- NETWORK RELATED -->
+        <tr class="cat-header"><td colspan="5">&#127760; NETWORK RELATED</td></tr>
+        <tr><td>1</td><td>Networking</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true" style="min-width:180px"></td></tr>
+        <tr><td>2</td><td>VPN</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+
+        <!-- SYSTEM ACCESS REQUEST -->
+        <tr class="cat-header"><td colspan="5">&#128273; SYSTEM ACCESS REQUEST</td></tr>
+        <tr><td>1</td><td>Google WorkSpace <small>(Email, GDrive)</small></td><td contenteditable="true">Business</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>2</td><td>MAS</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>3</td><td>Filemaker Server <small>(Windows Server)</small></td><td contenteditable="true">Enterprise</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>4</td><td>NPI Domain Account</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>5</td><td>DNS <small>(Network ISP Details)</small></td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>6</td><td>PRTG Monitoring</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>7</td><td>CRM — Salesforce <small>(Marketing Cloud)</small></td><td contenteditable="true">Enterprise</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>8</td><td>GitHub</td><td contenteditable="true">Team</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>9</td><td>Tableau</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>10</td><td>File Server Access</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>11</td><td>Octopus</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+
+        <!-- ONLINE ACCESS REQUEST -->
+        <tr class="cat-header"><td colspan="5">&#128421; ONLINE ACCESS REQUEST</td></tr>
+        <tr><td>1</td><td>Windows App</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>2</td><td>Scheduler App</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>3</td><td>Anti-Virus — CrowdStrike <small>(Required)</small></td><td contenteditable="true">Enterprise</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>4</td><td>Silicon Fusion</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>5</td><td>Zoom</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>6</td><td>Slack</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>7</td><td>AnyDesk</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>8</td><td>Teams</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>9</td><td>AutoCAD</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+
+        <!-- PRODUCTIVITY TOOLS -->
+        <tr class="cat-header"><td colspan="5">&#128188; PRODUCTIVITY TOOLS</td></tr>
+        <tr><td>1</td><td>MS Office</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>2</td><td>Slack Pro</td><td contenteditable="true">Pro</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>3</td><td>Zoom Pro</td><td contenteditable="true">Pro</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>4</td><td>Adobe Apps — Creative Cloud</td><td contenteditable="true">Creative Cloud</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>&nbsp;&nbsp;4a</td><td>&nbsp;&nbsp;&nbsp;&#8627; Illustrator for Teams</td><td contenteditable="true">Teams</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>&nbsp;&nbsp;4b</td><td>&nbsp;&nbsp;&nbsp;&#8627; Photoshop for Teams</td><td contenteditable="true">Teams</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>5</td><td>SketchUp Pro</td><td contenteditable="true">Pro</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>6</td><td>Pro Sketch Up 3D</td><td contenteditable="true">Pro</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+        <tr><td>7</td><td>Enscape</td><td contenteditable="true">—</td>
+          <td><select class="status-sel"><option>Active</option><option>Inactive</option><option>For Review</option><option>N/A</option></select></td>
+          <td contenteditable="true"></td></tr>
+
+      </tbody>
+    </table>
+
+    <!-- ── FINDINGS ── -->
+    <div class="section-title">&#128269; Findings</div>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <div class="finding-card-head fc-critical">&#128308; Critical Findings</div>
+        <textarea placeholder="List critical compliance issues, unauthorized software, expired licenses, or security risks..."></textarea>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-head fc-major">&#128993; Major Findings</div>
+        <textarea placeholder="List major non-conformances, missing patches, or policy violations..."></textarea>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-head fc-minor">&#128309; Minor Findings</div>
+        <textarea placeholder="List minor issues, outdated versions, or minor configuration deviations..."></textarea>
+      </div>
+      <div class="finding-card">
+        <div class="finding-card-head fc-info">&#128994; Observations / Recommendations</div>
+        <textarea placeholder="List general observations, suggestions for improvement, or best practice recommendations..."></textarea>
+      </div>
+    </div>
+
+    <!-- ── REMARKS ── -->
+    <div class="section-title">&#128221; Remarks &amp; General Notes</div>
+    <div class="remarks-box">
+      <textarea placeholder="Enter overall audit remarks, scope limitations, additional notes, or follow-up actions required..."></textarea>
+    </div>
+
+    <!-- ── ACKNOWLEDGEMENTS ── -->
+    <div class="section-title">&#9997; Acknowledgement &amp; Signatures</div>
+
+    <div class="sig-grid">
+
+      <!-- END USER -->
+      <div class="sig-card">
+        <h4>&#128100; End-User Acknowledgement</h4>
+        <p style="font-size:11.5px; color:#6b7280; margin-bottom:14px; line-height:1.6;">
+          I hereby acknowledge that the above information is accurate and complete to the best of my knowledge. I confirm that the software listed reflects the tools currently installed and/or accessible on my device(s).
+        </p>
+        <div class="sig-field">
+          <label>Full Name</label>
+          <input type="text" placeholder="Print name here" />
+        </div>
+        <div class="sig-field">
+          <label>Position / Department</label>
+          <input type="text" placeholder="e.g. Graphic Designer — Marketing" />
+        </div>
+        <div class="sig-field">
+          <label>Date</label>
+          <input type="date" />
+        </div>
+        <div class="sig-field">
+          <label>Signature</label>
+          <div class="sig-canvas-wrap" id="eu-sig-wrap">
+            <span id="eu-placeholder">&#9998; Click or tap to sign</span>
+            <canvas id="eu-canvas"></canvas>
+          </div>
+          <button class="btn btn-secondary no-print" onclick="clearCanvas('eu-canvas','eu-placeholder')"
+            style="margin-top:6px; padding:4px 12px; font-size:11px; border-radius:4px;">Clear</button>
+        </div>
+      </div>
+
+      <!-- AUDITOR -->
+      <div class="sig-card">
+        <h4>&#128373; Auditor Acknowledgement</h4>
+        <p style="font-size:11.5px; color:#6b7280; margin-bottom:14px; line-height:1.6;">
+          I hereby certify that this audit was conducted in accordance with the organization's IT audit policies and procedures. The findings documented above represent an accurate summary of the audit observations.
+        </p>
+        <div class="sig-field">
+          <label>Full Name</label>
+          <input type="text" placeholder="Print name here" />
+        </div>
+        <div class="sig-field">
+          <label>Position / Department</label>
+          <input type="text" placeholder="e.g. IT Auditor — IT Department" />
+        </div>
+        <div class="sig-field">
+          <label>Date</label>
+          <input type="date" />
+        </div>
+        <div class="sig-field">
+          <label>Signature</label>
+          <div class="sig-canvas-wrap" id="aud-sig-wrap">
+            <span id="aud-placeholder">&#9998; Click or tap to sign</span>
+            <canvas id="aud-canvas"></canvas>
+          </div>
+          <button class="btn btn-secondary no-print" onclick="clearCanvas('aud-canvas','aud-placeholder')"
+            style="margin-top:6px; padding:4px 12px; font-size:11px; border-radius:4px;">Clear</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── ACTIONS ── -->
+    <div class="actions no-print">
+      <button class="btn btn-secondary" onclick="window.print()">&#128438; Print / Save PDF</button>
+      <button class="btn btn-danger" onclick="if(confirm('Reset all fields?')) location.reload()">&#128465; Reset</button>
+      <button class="btn btn-success" onclick="alert('Audit saved! (Connect to backend to persist.)')">&#10003; Save Draft</button>
+      <button class="btn btn-primary" onclick="alert('Audit submitted for review!')">&#128228; Submit for Review</button>
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- ══ FOOTER ══ -->
+  <div class="footer">
+    <span>Software Audit Report &mdash; Confidential &amp; Internal Use Only</span>
+    <span>Generated: April 15, 2026 &nbsp;|&nbsp; Rev. 1.0</span>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ══ SIGNATURE PAD SCRIPT ══ -->
+<script>
+  function initCanvas(canvasId, placeholderId) {
+    const canvas = document.getElementById(canvasId);
+    const wrap   = canvas.parentElement;
+    const ph     = document.getElementById(placeholderId);
+    canvas.width  = wrap.offsetWidth;
+    canvas.height = wrap.offsetHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#0f3460';
+    ctx.lineWidth   = 2;
+    ctx.lineCap     = 'round';
+    let drawing = false;
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      if (e.touches) return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    function start(e) { drawing = true; ph.style.display='none'; ctx.beginPath(); const p=getPos(e); ctx.moveTo(p.x,p.y); e.preventDefault(); }
+    function move(e)  { if (!drawing) return; const p=getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); e.preventDefault(); }
+    function stop()   { drawing = false; }
+
+    canvas.addEventListener('mousedown',  start);
+    canvas.addEventListener('mousemove',  move);
+    canvas.addEventListener('mouseup',    stop);
+    canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', start, { passive:false });
+    canvas.addEventListener('touchmove',  move,  { passive:false });
+    canvas.addEventListener('touchend',   stop);
+  }
+
+  function clearCanvas(canvasId, placeholderId) {
+    const canvas = document.getElementById(canvasId);
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById(placeholderId).style.display = '';
+  }
+
+  window.addEventListener('load', () => {
+    initCanvas('eu-canvas',  'eu-placeholder');
+    initCanvas('aud-canvas', 'aud-placeholder');
+  });
+</script>
+
+</body>
+</html>
